@@ -2,6 +2,7 @@ onlyBuiltDependencies:
   - '@parcel/watcher'
   - '@prisma/client'
   - '@prisma/engines'
+  - '@sentry/cli'
   - '@swc/core'
   - '@tailwindcss/oxide'
   - cbor-extract
