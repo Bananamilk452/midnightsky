@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { sendGAEvent } from '@next/third-parties/google'
 import { Editor as TinyMCEEditor } from "tinymce";
 
 import { OpenWriterParams } from "@/components/providers/WriterProvider";
@@ -113,6 +114,9 @@ export function Writer({
 
     createPost(body, {
       onSuccess: (data) => {
+        sendGAEvent('event', "write_post", {
+          type: body.type
+        })
         handleModalClose(false);
         editorRef.current?.plugins.autosave.removeDraft(false);
         form.reset();
