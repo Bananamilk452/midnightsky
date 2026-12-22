@@ -192,27 +192,21 @@ export async function createListPostRecord(
 }
 
 export async function deletePostById(type: string, id: string) {
-  await getSession();
+  const session = await getSession();
+  const where = { id, authorDid: session.user.did };
 
+  let result: { count: number };
   if (type === "public") {
-    await prisma.publicPost.delete({
-      where: {
-        id,
-      },
-    });
+    result = await prisma.publicPost.deleteMany({ where });
   } else if (type === "private") {
-    await prisma.privatePost.delete({
-      where: {
-        id,
-      },
-    });
+    result = await prisma.privatePost.deleteMany({ where });
   } else if (type === "list") {
-    await prisma.listPost.delete({
-      where: {
-        id,
-      },
-    });
+    result = await prisma.listPost.deleteMany({ where });
   } else {
     throw new ApiError("Invalid post type", 400);
+  }
+
+  if (result.count === 0) {
+    throw new ApiError("Post not found", 404);
   }
 }

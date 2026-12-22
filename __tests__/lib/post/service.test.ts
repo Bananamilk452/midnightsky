@@ -7,19 +7,19 @@ const mockPrisma = {
     findFirst: vi.fn(),
     findUnique: vi.fn(),
     create: vi.fn(),
-    delete: vi.fn(),
+    deleteMany: vi.fn(),
   },
   privatePost: {
     findFirst: vi.fn(),
     findUnique: vi.fn(),
     create: vi.fn(),
-    delete: vi.fn(),
+    deleteMany: vi.fn(),
   },
   listPost: {
     findFirst: vi.fn(),
     findUnique: vi.fn(),
     create: vi.fn(),
-    delete: vi.fn(),
+    deleteMany: vi.fn(),
   },
 };
 
@@ -160,36 +160,46 @@ describe("post/service", () => {
 
   describe("deletePostById", () => {
     it("should delete public post", async () => {
-      mockPrisma.publicPost.delete.mockResolvedValue({});
+      mockPrisma.publicPost.deleteMany.mockResolvedValue({ count: 1 });
 
       const { deletePostById } = await import("@/lib/post/service");
       await deletePostById("public", "1");
 
-      expect(mockPrisma.publicPost.delete).toHaveBeenCalledWith({
-        where: { id: "1" },
+      expect(mockPrisma.publicPost.deleteMany).toHaveBeenCalledWith({
+        where: { id: "1", authorDid: "did:plc:test" },
       });
     });
 
     it("should delete private post", async () => {
-      mockPrisma.privatePost.delete.mockResolvedValue({});
+      mockPrisma.privatePost.deleteMany.mockResolvedValue({ count: 1 });
 
       const { deletePostById } = await import("@/lib/post/service");
       await deletePostById("private", "2");
 
-      expect(mockPrisma.privatePost.delete).toHaveBeenCalledWith({
-        where: { id: "2" },
+      expect(mockPrisma.privatePost.deleteMany).toHaveBeenCalledWith({
+        where: { id: "2", authorDid: "did:plc:test" },
       });
     });
 
     it("should delete list post", async () => {
-      mockPrisma.listPost.delete.mockResolvedValue({});
+      mockPrisma.listPost.deleteMany.mockResolvedValue({ count: 1 });
 
       const { deletePostById } = await import("@/lib/post/service");
       await deletePostById("list", "3");
 
-      expect(mockPrisma.listPost.delete).toHaveBeenCalledWith({
-        where: { id: "3" },
+      expect(mockPrisma.listPost.deleteMany).toHaveBeenCalledWith({
+        where: { id: "3", authorDid: "did:plc:test" },
       });
+    });
+
+    it("should throw 404 when post is not owned by the user", async () => {
+      mockPrisma.publicPost.deleteMany.mockResolvedValue({ count: 0 });
+
+      const { deletePostById } = await import("@/lib/post/service");
+
+      await expect(deletePostById("public", "4")).rejects.toThrow(
+        "Post not found",
+      );
     });
 
     it("should throw for invalid type", async () => {
